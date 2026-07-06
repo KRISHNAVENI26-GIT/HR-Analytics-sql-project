@@ -1,0 +1,822 @@
+CREATE DATABASE HR_Analytics;
+USE HR_Analytics;
+CREATE TABLE Departments (
+    DepartmentID INT PRIMARY KEY,
+    DepartmentName VARCHAR(50) NOT NULL,
+    Location VARCHAR(50) NOT NULL,
+    ManagerName VARCHAR(100) NOT NULL
+);
+DESC Departments;
+INSERT INTO Departments
+(DepartmentID, DepartmentName, Location, ManagerName)
+VALUES
+(1,'Human Resources','Chennai','Anita Sharma'),
+(2,'Information Technology','Bangalore','Rahul Verma'),
+(3,'Finance','Mumbai','Priya Nair'),
+(4,'Sales','Hyderabad','Amit Kumar'),
+(5,'Marketing','Pune','Neha Singh'),
+(6,'Operations','Chennai','Suresh Babu'),
+(7,'Customer Support','Coimbatore','Kavitha R'),
+(8,'Research & Development','Bangalore','Arun Prakash'),
+(9,'Administration','Delhi','Deepak Jain'),
+(10,'Legal','Mumbai','Meera Iyer');
+SELECT * FROM Departments;
+CREATE TABLE Jobs (
+    JobID INT PRIMARY KEY,
+    JobTitle VARCHAR(100) NOT NULL,
+    JobLevel VARCHAR(20) NOT NULL,
+    MinSalary DECIMAL(10,2) NOT NULL,
+    MaxSalary DECIMAL(10,2) NOT NULL
+);
+INSERT INTO Jobs
+(JobID, JobTitle, JobLevel, MinSalary, MaxSalary)
+VALUES
+(101,'HR Executive','Junior',25000,40000),
+(102,'HR Manager','Senior',60000,90000),
+(103,'Data Analyst','Junior',35000,55000),
+(104,'Data Analyst','Senior',70000,100000),
+(105,'Software Engineer','Junior',40000,65000),
+(106,'Software Engineer','Senior',80000,120000),
+(107,'Finance Executive','Junior',30000,50000),
+(108,'Finance Manager','Senior',70000,110000),
+(109,'Sales Executive','Junior',25000,45000),
+(110,'Sales Manager','Senior',65000,95000),
+(111,'Marketing Executive','Junior',30000,50000),
+(112,'Marketing Manager','Senior',70000,100000),
+(113,'Operations Executive','Junior',28000,48000),
+(114,'Customer Support Executive','Junior',22000,40000),
+(115,'Legal Advisor','Senior',75000,120000);
+SELECT * FROM Jobs;
+CREATE TABLE Employees (
+    EmployeeID INT PRIMARY KEY,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    Gender VARCHAR(10) CHECK (Gender IN ('Male','Female','Other')),
+    DateOfBirth DATE NOT NULL,
+    Email VARCHAR(100) UNIQUE NOT NULL,
+    PhoneNumber VARCHAR(15) UNIQUE NOT NULL,
+    HireDate DATE NOT NULL,
+    DepartmentID INT NOT NULL,
+    JobID INT NOT NULL,
+    FOREIGN KEY (DepartmentID) REFERENCES Departments(DepartmentID),
+    FOREIGN KEY (JobID) REFERENCES Jobs(JobID)
+);
+INSERT INTO Employees
+(EmployeeID, FirstName, LastName, Gender, DateOfBirth, Email, PhoneNumber, HireDate, DepartmentID, JobID)
+VALUES
+(1001,'Arun','Kumar','Male','1998-05-12','arun.kumar@company.com','9876543210','2024-01-10',2,103),
+(1002,'Priya','Sharma','Female','1999-08-20','priya.sharma@company.com','9876543211','2024-02-15',1,101),
+(1003,'Rahul','Verma','Male','1997-03-18','rahul.verma@company.com','9876543212','2023-11-01',2,105),
+(1004,'Sneha','Reddy','Female','1998-11-25','sneha.reddy@company.com','9876543213','2024-03-05',5,111),
+(1005,'Karthik','Raj','Male','1996-06-10','karthik.raj@company.com','9876543214','2022-09-12',3,107),
+(1006,'Divya','Nair','Female','1999-04-15','divya.nair@company.com','9876543215','2023-07-20',4,109),
+(1007,'Vikram','Singh','Male','1995-12-05','vikram.singh@company.com','9876543216','2021-08-18',6,113),
+(1008,'Meena','Iyer','Female','1998-09-08','meena.iyer@company.com','9876543217','2024-04-01',7,114),
+(1009,'Ajay','Patel','Male','1997-01-30','ajay.patel@company.com','9876543218','2023-01-25',8,105),
+(1010,'Kavya','Rao','Female','1999-10-22','kavya.rao@company.com','9876543219','2024-05-15',10,115);
+SELECT * FROM Employees;
+CREATE TABLE Attendance (
+    AttendanceID INT PRIMARY KEY,
+    EmployeeID INT NOT NULL,
+    AttendanceDate DATE NOT NULL,
+    Status VARCHAR(15) CHECK (Status IN ('Present', 'Absent', 'Leave')),
+    CheckIn TIME,
+    CheckOut TIME,
+    FOREIGN KEY (EmployeeID) REFERENCES Employees(EmployeeID)
+);
+INSERT INTO Attendance
+(AttendanceID, EmployeeID, AttendanceDate, Status, CheckIn, CheckOut)
+VALUES
+(1,1001,'2026-07-01','Present','09:00:00','18:00:00'),
+(2,1002,'2026-07-01','Present','09:10:00','18:05:00'),
+(3,1003,'2026-07-01','Absent',NULL,NULL),
+(4,1004,'2026-07-01','Present','09:05:00','18:10:00'),
+(5,1005,'2026-07-01','Leave',NULL,NULL),
+(6,1006,'2026-07-01','Present','08:55:00','17:50:00'),
+(7,1007,'2026-07-01','Present','09:15:00','18:20:00'),
+(8,1008,'2026-07-01','Present','09:00:00','18:00:00'),
+(9,1009,'2026-07-01','Absent',NULL,NULL),
+(10,1010,'2026-07-01','Present','09:08:00','18:15:00');
+CREATE TABLE Salary (
+    SalaryID INT PRIMARY KEY,
+    EmployeeID INT NOT NULL,
+    BasicSalary DECIMAL(10,2) NOT NULL,
+    Bonus DECIMAL(10,2) DEFAULT 0,
+    Allowance DECIMAL(10,2) DEFAULT 0,
+    Deduction DECIMAL(10,2) DEFAULT 0,
+    SalaryMonth VARCHAR(20) NOT NULL,
+    SalaryYear INT NOT NULL,
+    FOREIGN KEY (EmployeeID) REFERENCES Employees(EmployeeID)
+);
+INSERT INTO Salary
+(SalaryID, EmployeeID, BasicSalary, Bonus, Allowance, Deduction, SalaryMonth, SalaryYear)
+VALUES
+(1,1001,45000,5000,2000,1000,'July',2026),
+(2,1002,35000,3000,1500,500,'July',2026),
+(3,1003,55000,4000,2500,1200,'July',2026),
+(4,1004,38000,2500,1200,400,'July',2026),
+(5,1005,48000,3500,1800,700,'July',2026),
+(6,1006,32000,2000,1000,300,'July',2026),
+(7,1007,42000,4500,2200,900,'July',2026),
+(8,1008,30000,1500,1000,200,'July',2026),
+(9,1009,50000,5000,2500,1000,'July',2026),
+(10,1010,80000,7000,3000,1500,'July',2026);
+SELECT * FROM Salary;
+CREATE TABLE Performance (
+    PerformanceID INT PRIMARY KEY,
+    EmployeeID INT NOT NULL,
+    ReviewDate DATE NOT NULL,
+    Rating DECIMAL(2,1) CHECK (Rating BETWEEN 1.0 AND 5.0),
+    ReviewerName VARCHAR(100) NOT NULL,
+    Comments VARCHAR(255),
+    FOREIGN KEY (EmployeeID) REFERENCES Employees(EmployeeID)
+);
+INSERT INTO Performance
+(PerformanceID, EmployeeID, ReviewDate, Rating, ReviewerName, Comments)
+VALUES
+(1,1001,'2026-06-30',4.5,'Rahul Verma','Excellent analytical skills'),
+(2,1002,'2026-06-30',4.2,'Anita Sharma','Very good communication'),
+(3,1003,'2026-06-30',3.8,'Rahul Verma','Needs improvement in teamwork'),
+(4,1004,'2026-06-30',4.7,'Neha Singh','Outstanding performance'),
+(5,1005,'2026-06-30',4.0,'Priya Nair','Consistent performer'),
+(6,1006,'2026-06-30',3.9,'Amit Kumar','Meets expectations'),
+(7,1007,'2026-06-30',4.6,'Suresh Babu','Excellent leadership'),
+(8,1008,'2026-06-30',4.3,'Kavitha R','Quick learner'),
+(9,1009,'2026-06-30',4.8,'Arun Prakash','Top performer'),
+(10,1010,'2026-06-30',4.9,'Meera Iyer','Exceptional work quality');
+SELECT * FROM Performance;
+CREATE TABLE Leave_Requests (
+    LeaveID INT PRIMARY KEY,
+    EmployeeID INT NOT NULL,
+    LeaveType VARCHAR(30) NOT NULL,
+    StartDate DATE NOT NULL,
+    EndDate DATE NOT NULL,
+    Reason VARCHAR(255),
+    Status VARCHAR(20) DEFAULT 'Pending',
+    FOREIGN KEY (EmployeeID) REFERENCES Employees(EmployeeID),
+    CHECK (Status IN ('Pending', 'Approved', 'Rejected'))
+);
+INSERT INTO Leave_Requests
+(LeaveID, EmployeeID, LeaveType, StartDate, EndDate, Reason, Status)
+VALUES
+(1,1001,'Sick Leave','2026-07-10','2026-07-11','Fever','Approved'),
+(2,1002,'Casual Leave','2026-07-15','2026-07-15','Personal Work','Pending'),
+(3,1003,'Earned Leave','2026-07-20','2026-07-22','Family Function','Approved'),
+(4,1004,'Sick Leave','2026-07-18','2026-07-19','Medical Checkup','Rejected'),
+(5,1005,'Casual Leave','2026-07-25','2026-07-25','Travel','Approved'),
+(6,1006,'Earned Leave','2026-07-28','2026-07-30','Vacation','Pending'),
+(7,1007,'Sick Leave','2026-07-12','2026-07-13','Flu','Approved'),
+(8,1008,'Casual Leave','2026-07-16','2026-07-16','Personal Work','Approved'),
+(9,1009,'Earned Leave','2026-07-21','2026-07-23','Marriage','Pending'),
+(10,1010,'Sick Leave','2026-07-26','2026-07-27','Health Issue','Approved');
+SELECT * FROM Leave_Requests;
+CREATE TABLE Training (
+    TrainingID INT PRIMARY KEY,
+    TrainingName VARCHAR(100) NOT NULL,
+    TrainerName VARCHAR(100) NOT NULL,
+    DurationDays INT NOT NULL,
+    StartDate DATE NOT NULL,
+    EndDate DATE NOT NULL
+);
+INSERT INTO Training
+(TrainingID, TrainingName, TrainerName, DurationDays, StartDate, EndDate)
+VALUES
+(1,'SQL Fundamentals','Arun Kumar',5,'2026-07-01','2026-07-05'),
+(2,'Power BI','Priya Sharma',3,'2026-07-10','2026-07-12'),
+(3,'Python for Data Analysis','Rahul Verma',7,'2026-07-15','2026-07-21'),
+(4,'Excel Advanced','Neha Singh',2,'2026-07-25','2026-07-26'),
+(5,'Leadership Skills','Suresh Babu',4,'2026-08-01','2026-08-04'),
+(6,'Communication Skills','Anita Sharma',2,'2026-08-10','2026-08-11'),
+(7,'Cyber Security Basics','Vikram Rao',3,'2026-08-15','2026-08-17'),
+(8,'Cloud Computing','Karthik Raj',5,'2026-08-20','2026-08-24'),
+(9,'Project Management','Deepak Jain',4,'2026-09-01','2026-09-04'),
+(10,'AI for Business','Meera Iyer',6,'2026-09-10','2026-09-15');
+SELECT * FROM Training;
+CREATE TABLE Employee_Training (
+    EmployeeTrainingID INT PRIMARY KEY,
+    EmployeeID INT NOT NULL,
+    TrainingID INT NOT NULL,
+    CompletionStatus VARCHAR(20) NOT NULL,
+    CompletionDate DATE,
+    FOREIGN KEY (EmployeeID) REFERENCES Employees(EmployeeID),
+    FOREIGN KEY (TrainingID) REFERENCES Training(TrainingID),
+    CHECK (CompletionStatus IN ('Completed', 'In Progress', 'Not Started'))
+);
+INSERT INTO Employee_Training
+(EmployeeTrainingID, EmployeeID, TrainingID, CompletionStatus, CompletionDate)
+VALUES
+(1,1001,1,'Completed','2026-07-05'),
+(2,1001,2,'In Progress',NULL),
+(3,1002,1,'Completed','2026-07-05'),
+(4,1003,3,'Completed','2026-07-21'),
+(5,1004,4,'Completed','2026-07-26'),
+(6,1005,5,'Not Started',NULL),
+(7,1006,6,'Completed','2026-08-11'),
+(8,1007,7,'In Progress',NULL),
+(9,1008,8,'Completed','2026-08-24'),
+(10,1009,9,'Completed','2026-09-04'),
+(11,1010,10,'In Progress',NULL),
+(12,1002,3,'Completed','2026-07-21'),
+(13,1005,2,'Completed','2026-07-12'),
+(14,1007,5,'Completed','2026-08-04'),
+(15,1008,6,'Completed','2026-08-11');
+SELECT * FROM Employee_Training;
+CREATE TABLE Recruitment (
+    CandidateID INT PRIMARY KEY,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    Gender VARCHAR(10) CHECK (Gender IN ('Male','Female','Other')),
+    Email VARCHAR(100) UNIQUE NOT NULL,
+    PhoneNumber VARCHAR(15) UNIQUE NOT NULL,
+    AppliedJobID INT NOT NULL,
+    ApplicationDate DATE NOT NULL,
+    InterviewDate DATE,
+    RecruitmentStatus VARCHAR(20) NOT NULL,
+    FOREIGN KEY (AppliedJobID) REFERENCES Jobs(JobID),
+    CHECK (RecruitmentStatus IN ('Applied','Interviewed','Selected','Rejected'))
+);
+INSERT INTO Recruitment
+(CandidateID, FirstName, LastName, Gender, Email, PhoneNumber, AppliedJobID, ApplicationDate, InterviewDate, RecruitmentStatus)
+VALUES
+(1,'Rohan','Sharma','Male','rohan@gmail.com','9876500001',103,'2026-06-01','2026-06-05','Selected'),
+(2,'Anjali','Verma','Female','anjali@gmail.com','9876500002',105,'2026-06-02','2026-06-06','Interviewed'),
+(3,'Kiran','Reddy','Male','kiran@gmail.com','9876500003',101,'2026-06-03',NULL,'Applied'),
+(4,'Pooja','Nair','Female','pooja@gmail.com','9876500004',111,'2026-06-04','2026-06-08','Rejected'),
+(5,'Vishal','Kumar','Male','vishal@gmail.com','9876500005',109,'2026-06-05','2026-06-09','Selected'),
+(6,'Sneha','Patel','Female','sneha@gmail.com','9876500006',107,'2026-06-06',NULL,'Applied'),
+(7,'Arjun','Singh','Male','arjun@gmail.com','9876500007',113,'2026-06-07','2026-06-10','Interviewed'),
+(8,'Megha','Iyer','Female','megha@gmail.com','9876500008',115,'2026-06-08','2026-06-12','Selected'),
+(9,'Deepak','Rao','Male','deepak@gmail.com','9876500009',103,'2026-06-09',NULL,'Applied'),
+(10,'Nisha','Gupta','Female','nisha@gmail.com','9876500010',105,'2026-06-10','2026-06-15','Rejected');
+SELECT * FROM Recruitment;
+SELECT * FROM Employees;
+SELECT FirstName, LastName
+FROM Employees;
+SELECT * FROM Departments;
+SELECT *
+FROM Employees
+WHERE Gender = 'Female';
+SELECT *
+FROM Employees
+WHERE DepartmentID = 2;
+SELECT *
+FROM Employees
+WHERE HireDate > '2023-12-31';
+SELECT *
+FROM Jobs;
+SELECT *
+FROM Employees
+ORDER BY FirstName;
+SELECT FirstName, Email
+FROM Employees;
+SELECT COUNT(*) AS TotalEmployees
+FROM Employees;
+SELECT *
+FROM Employees
+WHERE YEAR(HireDate) = 2024;
+SELECT *
+FROM Salary
+WHERE BasicSalary > 40000;
+SELECT *
+FROM Salary
+WHERE BasicSalary BETWEEN 30000 AND 50000;
+SELECT *
+FROM Employees
+WHERE DepartmentID IN (1,2);
+SELECT *
+FROM Employees
+WHERE FirstName LIKE 'A%';
+SELECT *
+FROM Employees
+WHERE Email LIKE '%company%';
+SELECT *
+FROM Performance
+WHERE Rating > 4.5;
+SELECT *
+FROM Leave_Requests
+WHERE Status = 'Approved';
+SELECT *
+FROM Employee_Training
+WHERE CompletionStatus = 'Completed';
+SELECT *
+FROM Recruitment
+WHERE RecruitmentStatus = 'Selected';
+SELECT COUNT(*) AS TotalEmployees
+FROM Employees;
+SELECT AVG(BasicSalary) AS AverageSalary
+FROM Salary;
+SELECT MAX(BasicSalary) AS HighestSalary
+FROM Salary;
+SELECT MIN(BasicSalary) AS LowestSalary
+FROM Salary;
+SELECT SUM(BasicSalary) AS TotalSalary
+FROM Salary;
+SELECT DepartmentID, COUNT(*) AS EmployeeCount
+FROM Employees
+GROUP BY DepartmentID;
+SELECT e.DepartmentID,
+       AVG(s.BasicSalary) AS AverageSalary
+FROM Employees e
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID
+GROUP BY e.DepartmentID;
+SELECT MAX(Rating) AS HighestRating
+FROM Performance;
+SELECT COUNT(*) AS ApprovedLeaves
+FROM Leave_Requests
+WHERE Status = 'Approved';
+SELECT Gender,
+       COUNT(*) AS TotalEmployees
+FROM Employees
+GROUP BY Gender;
+SELECT
+    e.EmployeeID,
+    e.FirstName,
+    e.LastName,
+    d.DepartmentName
+FROM Employees e
+INNER JOIN Departments d
+ON e.DepartmentID = d.DepartmentID;
+SELECT
+    e.FirstName,
+    e.LastName,
+    j.JobTitle
+FROM Employees e
+INNER JOIN Jobs j
+ON e.JobID = j.JobID;
+SELECT
+    e.FirstName,
+    e.LastName,
+    d.DepartmentName,
+    j.JobTitle
+FROM Employees e
+JOIN Departments d
+ON e.DepartmentID = d.DepartmentID
+JOIN Jobs j
+ON e.JobID = j.JobID;
+SELECT
+    e.FirstName,
+    e.LastName,
+    s.BasicSalary,
+    s.Bonus
+FROM Employees e
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID;
+SELECT
+    e.FirstName,
+    e.LastName,
+    p.Rating,
+    p.ReviewerName
+FROM Employees e
+JOIN Performance p
+ON e.EmployeeID = p.EmployeeID;
+SELECT
+    e.FirstName,
+    l.LeaveType,
+    l.Status
+FROM Employees e
+JOIN Leave_Requests l
+ON e.EmployeeID = l.EmployeeID;
+SELECT
+    e.FirstName,
+    t.TrainingName,
+    et.CompletionStatus
+FROM Employee_Training et
+JOIN Employees e
+ON et.EmployeeID = e.EmployeeID
+JOIN Training t
+ON et.TrainingID = t.TrainingID;
+SELECT
+    d.DepartmentName,
+    e.FirstName,
+    e.LastName
+FROM Departments d
+JOIN Employees e
+ON d.DepartmentID = e.DepartmentID
+ORDER BY d.DepartmentName;
+SELECT
+    r.FirstName,
+    r.LastName,
+    j.JobTitle,
+    r.RecruitmentStatus
+FROM Recruitment r
+JOIN Jobs j
+ON r.AppliedJobID = j.JobID;
+SELECT
+    e.EmployeeID,
+    e.FirstName,
+    e.LastName,
+    d.DepartmentName,
+    j.JobTitle,
+    s.BasicSalary,
+    p.Rating
+FROM Employees e
+JOIN Departments d
+ON e.DepartmentID = d.DepartmentID
+JOIN Jobs j
+ON e.JobID = j.JobID
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID
+JOIN Performance p
+ON e.EmployeeID = p.EmployeeID;
+SELECT e.EmployeeID,
+       e.FirstName,
+       e.LastName,
+       s.BasicSalary
+FROM Employees e
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID
+WHERE s.BasicSalary >
+(
+    SELECT AVG(BasicSalary)
+    FROM Salary
+);
+SELECT e.FirstName,
+       e.LastName,
+       s.BasicSalary
+FROM Employees e
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID
+WHERE s.BasicSalary =
+(
+    SELECT MAX(BasicSalary)
+    FROM Salary
+);
+SELECT e.FirstName,
+       e.LastName,
+       p.Rating
+FROM Employees e
+JOIN Performance p
+ON e.EmployeeID = p.EmployeeID
+WHERE p.Rating =
+(
+    SELECT MAX(Rating)
+    FROM Performance
+);
+SELECT FirstName,
+       LastName
+FROM Employees
+WHERE DepartmentID =
+(
+    SELECT DepartmentID
+    FROM Departments
+    WHERE DepartmentName = 'Information Technology'
+);
+SELECT e.FirstName,
+       e.LastName,
+       s.BasicSalary
+FROM Employees e
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID
+WHERE s.BasicSalary <
+(
+    SELECT AVG(BasicSalary)
+    FROM Salary
+);
+SELECT FirstName,
+       LastName
+FROM Employees
+WHERE EmployeeID IN
+(
+    SELECT EmployeeID
+    FROM Leave_Requests
+);
+SELECT FirstName,
+       LastName
+FROM Employees
+WHERE EmployeeID IN
+(
+    SELECT EmployeeID
+    FROM Employee_Training
+    WHERE CompletionStatus = 'Completed'
+);
+SELECT DepartmentName
+FROM Departments
+WHERE DepartmentID IN
+(
+    SELECT DepartmentID
+    FROM Employees
+    GROUP BY DepartmentID
+    HAVING COUNT(*) > 1
+);
+SELECT FirstName,
+       LastName
+FROM Employees
+WHERE EmployeeID NOT IN
+(
+    SELECT EmployeeID
+    FROM Leave_Requests
+);
+SELECT e.FirstName,
+       e.LastName,
+       s.BasicSalary
+FROM Employees e
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID
+WHERE s.BasicSalary >=
+(
+    SELECT MAX(MinSalary)
+    FROM Jobs
+);
+CREATE VIEW Employee_Details AS
+SELECT
+    e.EmployeeID,
+    e.FirstName,
+    e.LastName,
+    d.DepartmentName,
+    j.JobTitle
+FROM Employees e
+JOIN Departments d
+ON e.DepartmentID = d.DepartmentID
+JOIN Jobs j
+ON e.JobID = j.JobID;
+SELECT * FROM Employee_Details;
+CREATE VIEW Employee_Salary_Report AS
+SELECT
+    e.EmployeeID,
+    e.FirstName,
+    e.LastName,
+    s.BasicSalary,
+    s.Bonus,
+    s.Allowance,
+    s.Deduction
+FROM Employees e
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID;
+SELECT * FROM Employee_Salary_Report;
+CREATE VIEW Employee_Performance_Report AS
+SELECT
+    e.EmployeeID,
+    e.FirstName,
+    e.LastName,
+    p.Rating,
+    p.ReviewerName
+FROM Employees e
+JOIN Performance p
+ON e.EmployeeID = p.EmployeeID;
+SELECT * FROM Employee_Performance_Report;
+CREATE VIEW HR_Dashboard AS
+SELECT
+    e.EmployeeID,
+    e.FirstName,
+    e.LastName,
+    d.DepartmentName,
+    j.JobTitle,
+    s.BasicSalary,
+    p.Rating
+FROM Employees e
+JOIN Departments d
+ON e.DepartmentID = d.DepartmentID
+JOIN Jobs j
+ON e.JobID = j.JobID
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID
+JOIN Performance p
+ON e.EmployeeID = p.EmployeeID;
+SELECT * FROM HR_Dashboard;
+CREATE VIEW Leave_Report AS
+SELECT
+    e.FirstName,
+    e.LastName,
+    l.LeaveType,
+    l.Status
+FROM Employees e
+JOIN Leave_Requests l
+ON e.EmployeeID = l.EmployeeID;
+SELECT * FROM Leave_Report;
+DELIMITER //
+
+CREATE PROCEDURE GetAllEmployees()
+BEGIN
+    SELECT * FROM Employees;
+END //
+
+DELIMITER ;
+CALL GetAllEmployees();
+DELIMITER //
+
+CREATE PROCEDURE GetEmployeeByID(IN EmpID INT)
+BEGIN
+    SELECT *
+    FROM Employees
+    WHERE EmployeeID = EmpID;
+END //
+
+DELIMITER ;
+CALL GetEmployeeByID(1001);
+DROP PROCEDURE IF EXISTS GetEmployeeByID;
+DELIMITER //
+
+CREATE PROCEDURE GetEmployeeByID(IN EmpID INT)
+BEGIN
+    SELECT *
+    FROM Employees
+    WHERE EmployeeID = EmpID;
+END //
+
+DELIMITER ;
+CALL GetEmployeeByID(1001);
+CALL GetEmployeeByID(1001);
+CREATE TABLE Employee_Audit (
+    AuditID INT AUTO_INCREMENT PRIMARY KEY,
+    EmployeeID INT,
+    ActionPerformed VARCHAR(50),
+    ActionDate DATETIME
+);
+DELIMITER //
+
+CREATE TRIGGER trg_AfterEmployeeInsert
+AFTER INSERT
+ON Employees
+FOR EACH ROW
+BEGIN
+    INSERT INTO Employee_Audit
+    (EmployeeID, ActionPerformed, ActionDate)
+    VALUES
+    (NEW.EmployeeID, 'Employee Added', NOW());
+END //
+
+DELIMITER ;
+INSERT INTO Employees
+(EmployeeID, FirstName, LastName, Gender, DateOfBirth, Email, PhoneNumber, HireDate, DepartmentID, JobID)
+VALUES
+(1011, 'Riya', 'Sharma', 'Female', '2000-01-15',
+'riya.sharma@company.com', '9876543220',
+'2026-07-05', 2, 103);
+SELECT * FROM Employee_Audit;
+SHOW TRIGGERS;
+DROP TRIGGER IF EXISTS trg_AfterEmployeeInsert;
+DELIMITER //
+
+CREATE TRIGGER trg_AfterEmployeeInsert
+AFTER INSERT ON Employees
+FOR EACH ROW
+BEGIN
+    INSERT INTO Employee_Audit
+    (EmployeeID, ActionPerformed, ActionDate)
+    VALUES
+    (NEW.EmployeeID, 'Employee Added', NOW());
+END //
+
+DELIMITER ;
+SELECT VERSION();
+SHOW CREATE TABLE Employee_Audit;
+SHOW CREATE TABLE Employees;
+SHOW TRIGGERS;
+INSERT INTO Employees
+(EmployeeID, FirstName, LastName, Gender, DateOfBirth, Email, PhoneNumber, HireDate, DepartmentID, JobID)
+VALUES
+(1013, 'Anjali', 'Kumari', 'Female', '2001-06-10',
+'anjali.kumari@company.com', '9876543212',
+'2026-07-05', 2, 103);
+SELECT * FROM Employees
+WHERE EmployeeID = 1013;
+SELECT * FROM Employee_Audit;
+INSERT INTO Employees
+(EmployeeID, FirstName, LastName, Gender, DateOfBirth, Email, PhoneNumber, HireDate, DepartmentID, ManagerID)
+VALUES
+(1014, 'Anjali', 'Kumari', 'Female', '2001-06-10',
+'anjali.kumari2@company.com', '9876543999',
+'2026-07-05', 2, 103);
+DESCRIBE Employees;
+SHOW CREATE TABLE Employees;
+SELECT * FROM Employees LIMIT 1;
+SELECT * FROM Employees;
+DESCRIBE Employees;
+INSERT INTO Employees
+(EmployeeID, FirstName, LastName, Gender, DateOfBirth, Email, PhoneNumber, HireDate, DepartmentID)
+VALUES
+(1014, 'Anjali', 'Kumari', 'Female', '2001-06-10',
+'anjali.kumari2@company.com', '9876543999',
+'2026-07-05', 2);
+DESCRIBE Employees;
+INSERT INTO Employees
+(EmployeeID, FirstName, LastName, Gender, DateOfBirth, Email, PhoneNumber, HireDate, DepartmentID, JobID)
+VALUES
+(1014, 'Anjali', 'Kumari', 'Female', '2001-06-10',
+'anjali.kumari2@company.com', '9876543999',
+'2026-07-05', 2, 1);
+SELECT * FROM Departments;
+SELECT * FROM Jobs;
+INSERT INTO Employees
+(EmployeeID, FirstName, LastName, Gender, DateOfBirth, Email, PhoneNumber, HireDate, DepartmentID, JobID)
+VALUES
+(1014, 'Anjali', 'Kumari', 'Female', '2001-06-10',
+'anjali.kumari2@company.com', '9876543999',
+'2026-07-05', 2, 103);
+SELECT * FROM Employee_Audit;
+SELECT
+    e.EmployeeID,
+    e.FirstName,
+    s.BasicSalary,
+    ROW_NUMBER() OVER (ORDER BY s.BasicSalary DESC) AS RowNum
+FROM Employees e
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID;
+SELECT
+    e.EmployeeID,
+    e.FirstName,
+    s.BasicSalary,
+    RANK() OVER (ORDER BY s.BasicSalary DESC) AS SalaryRank
+FROM Employees e
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID;
+SELECT
+    e.EmployeeID,
+    e.FirstName,
+    s.BasicSalary,
+    DENSE_RANK() OVER (ORDER BY s.BasicSalary DESC) AS DenseSalaryRank
+FROM Employees e
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID;
+SELECT
+    e.EmployeeID,
+    e.FirstName,
+    e.DepartmentID,
+    s.BasicSalary,
+    AVG(s.BasicSalary) OVER (PARTITION BY e.DepartmentID) AS AvgDeptSalary
+FROM Employees e
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID;
+SELECT
+    EmployeeID,
+    BasicSalary,
+    SUM(BasicSalary) OVER (ORDER BY EmployeeID) AS RunningTotal
+FROM Salary;
+SELECT d.DepartmentName,
+       COUNT(e.EmployeeID) AS TotalEmployees
+FROM Departments d
+LEFT JOIN Employees e
+ON d.DepartmentID = e.DepartmentID
+GROUP BY d.DepartmentName
+ORDER BY TotalEmployees DESC;
+SELECT e.FirstName,
+       e.LastName,
+       s.BasicSalary
+FROM Employees e
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID
+ORDER BY s.BasicSalary DESC
+LIMIT 5;
+SELECT d.DepartmentName,
+       ROUND(AVG(s.BasicSalary),2) AS AverageSalary
+FROM Departments d
+JOIN Employees e
+ON d.DepartmentID = e.DepartmentID
+JOIN Salary s
+ON e.EmployeeID = s.EmployeeID
+GROUP BY d.DepartmentName;
+SELECT e.FirstName,
+       e.LastName,
+       p.Rating
+FROM Employees e
+JOIN Performance p
+ON e.EmployeeID = p.EmployeeID
+WHERE p.Rating >= 4.5
+ORDER BY p.Rating DESC;
+SELECT Status,
+       COUNT(*) AS TotalRequests
+FROM Leave_Requests
+GROUP BY Status;
+SELECT Status,
+       COUNT(*) AS TotalEmployees
+FROM Attendance
+GROUP BY Status;
+SELECT RecruitmentStatus,
+       COUNT(*) AS TotalCandidates
+FROM Recruitment
+GROUP BY RecruitmentStatus;
+SELECT e.FirstName,
+       e.LastName,
+       t.TrainingName
+FROM Employee_Training et
+JOIN Employees e
+ON et.EmployeeID = e.EmployeeID
+JOIN Training t
+ON et.TrainingID = t.TrainingID
+WHERE et.CompletionStatus = 'Completed';
+SHOW TABLES;
+SELECT COUNT(*) FROM Departments;
+SELECT COUNT(*) FROM Jobs;
+SELECT COUNT(*) FROM Employees;
+SELECT COUNT(*) FROM Attendance;
+SELECT COUNT(*) FROM Salary;
+SELECT COUNT(*) FROM Performance;
+SELECT COUNT(*) FROM Leave_Requests;
+SELECT COUNT(*) FROM Training;
+SELECT COUNT(*) FROM Employee_Training;
+SELECT COUNT(*) FROM Recruitment;
+SHOW FULL TABLES
+WHERE Table_type = 'VIEW';
+SHOW PROCEDURE STATUS
+WHERE Db = 'hr_analytics';
+SHOW TRIGGERS;
+SELECT
+    e.FirstName,
+    d.DepartmentName,
+    j.JobTitle
+FROM Employees e
+JOIN Departments d
+ON e.DepartmentID = d.DepartmentID
+JOIN Jobs j
+ON e.JobID = j.JobID;

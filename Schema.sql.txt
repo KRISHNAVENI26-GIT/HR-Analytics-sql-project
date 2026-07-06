@@ -1,0 +1,101 @@
+CREATE DATABASE HR_Analytics;
+USE HR_Analytics;
+CREATE TABLE Departments (
+    DepartmentID INT PRIMARY KEY,
+    DepartmentName VARCHAR(50) NOT NULL,
+    Location VARCHAR(50) NOT NULL,
+    ManagerName VARCHAR(100) NOT NULL
+);
+CREATE TABLE Jobs (
+    JobID INT PRIMARY KEY,
+    JobTitle VARCHAR(100) NOT NULL,
+    JobLevel VARCHAR(20) NOT NULL,
+    MinSalary DECIMAL(10,2) NOT NULL,
+    MaxSalary DECIMAL(10,2) NOT NULL
+);
+CREATE TABLE Employees (
+    EmployeeID INT PRIMARY KEY,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    Gender VARCHAR(10) CHECK (Gender IN ('Male','Female','Other')),
+    DateOfBirth DATE NOT NULL,
+    Email VARCHAR(100) UNIQUE NOT NULL,
+    PhoneNumber VARCHAR(15) UNIQUE NOT NULL,
+    HireDate DATE NOT NULL,
+    DepartmentID INT NOT NULL,
+    JobID INT NOT NULL,
+    FOREIGN KEY (DepartmentID) REFERENCES Departments(DepartmentID),
+    FOREIGN KEY (JobID) REFERENCES Jobs(JobID)
+);
+CREATE TABLE Attendance (
+    AttendanceID INT PRIMARY KEY,
+    EmployeeID INT NOT NULL,
+    AttendanceDate DATE NOT NULL,
+    Status VARCHAR(15) CHECK (Status IN ('Present', 'Absent', 'Leave')),
+    CheckIn TIME,
+    CheckOut TIME,
+    FOREIGN KEY (EmployeeID) REFERENCES Employees(EmployeeID)
+);
+CREATE TABLE Salary (
+    SalaryID INT PRIMARY KEY,
+    EmployeeID INT NOT NULL,
+    BasicSalary DECIMAL(10,2) NOT NULL,
+    Bonus DECIMAL(10,2) DEFAULT 0,
+    Allowance DECIMAL(10,2) DEFAULT 0,
+    Deduction DECIMAL(10,2) DEFAULT 0,
+    SalaryMonth VARCHAR(20) NOT NULL,
+    SalaryYear INT NOT NULL,
+    FOREIGN KEY (EmployeeID) REFERENCES Employees(EmployeeID)
+);
+CREATE TABLE Performance (
+    PerformanceID INT PRIMARY KEY,
+    EmployeeID INT NOT NULL,
+    ReviewDate DATE NOT NULL,
+    Rating DECIMAL(2,1) CHECK (Rating BETWEEN 1.0 AND 5.0),
+    ReviewerName VARCHAR(100) NOT NULL,
+    Comments VARCHAR(255),
+    FOREIGN KEY (EmployeeID) REFERENCES Employees(EmployeeID)
+);
+CREATE TABLE Leave_Requests (
+    LeaveID INT PRIMARY KEY,
+    EmployeeID INT NOT NULL,
+    LeaveType VARCHAR(30) NOT NULL,
+    StartDate DATE NOT NULL,
+    EndDate DATE NOT NULL,
+    Reason VARCHAR(255),
+    Status VARCHAR(20) DEFAULT 'Pending',
+    FOREIGN KEY (EmployeeID) REFERENCES Employees(EmployeeID),
+    CHECK (Status IN ('Pending', 'Approved', 'Rejected'))
+);
+CREATE TABLE Training (
+    TrainingID INT PRIMARY KEY,
+    TrainingName VARCHAR(100) NOT NULL,
+    TrainerName VARCHAR(100) NOT NULL,
+    DurationDays INT NOT NULL,
+    StartDate DATE NOT NULL,
+    EndDate DATE NOT NULL
+);
+CREATE TABLE Employee_Training (
+    EmployeeTrainingID INT PRIMARY KEY,
+    EmployeeID INT NOT NULL,
+    TrainingID INT NOT NULL,
+    CompletionStatus VARCHAR(20) NOT NULL,
+    CompletionDate DATE,
+    FOREIGN KEY (EmployeeID) REFERENCES Employees(EmployeeID),
+    FOREIGN KEY (TrainingID) REFERENCES Training(TrainingID),
+    CHECK (CompletionStatus IN ('Completed', 'In Progress', 'Not Started'))
+);
+CREATE TABLE Recruitment (
+    CandidateID INT PRIMARY KEY,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    Gender VARCHAR(10) CHECK (Gender IN ('Male','Female','Other')),
+    Email VARCHAR(100) UNIQUE NOT NULL,
+    PhoneNumber VARCHAR(15) UNIQUE NOT NULL,
+    AppliedJobID INT NOT NULL,
+    ApplicationDate DATE NOT NULL,
+    InterviewDate DATE,
+    RecruitmentStatus VARCHAR(20) NOT NULL,
+    FOREIGN KEY (AppliedJobID) REFERENCES Jobs(JobID),
+    CHECK (RecruitmentStatus IN ('Applied','Interviewed','Selected','Rejected'))
+);
